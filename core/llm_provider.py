@@ -1,0 +1,19 @@
+import os
+from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def get_llm(temperature: float = 0.3) -> ChatOpenAI:
+    llm = ChatOpenAI(
+        openai_api_key=os.getenv("DEEPSEEK_API_KEY"),
+        openai_api_base="https://api.deepseek.com",
+        model="deepseek-chat",
+        temperature=temperature,
+    )
+    return llm
+
+def get_local_deepseek_llm(model_name: str = "qwen2.5:3b", temperature: float = 0.3) -> ChatOllama:
+    llm = ChatOllama(model=model_name, temperature=temperature)
+    return llm
