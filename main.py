@@ -26,9 +26,22 @@ def main():
         if not user_input:
             print("  (Please enter an idea)\n")
             continue
+        
+        mode = input("Agent mode (d -> dev, g -> general): ").strip()
+        if mode.lower() == "d":
+            mode = "dev"
+        elif mode.lower() == "g":
+            mode = "general"
+        elif mode.lower() in ("quit", "exit", "q"):
+            print("\nGoodbye! Go build something great. 🚀")
+            sys.exit(0)
+
+        if not mode:
+            print("  (Please choose a mode)\n")
+            continue
 
         try:
-            result = analyse_idea(user_input)
+            result = analyse_idea(user_input, mode)
             output_file = "temp/idea_analysis_report.md"
             with open(output_file, "w", encoding="utf-8") as f:
                 f.write(result["feedback_report"])

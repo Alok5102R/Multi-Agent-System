@@ -1,27 +1,30 @@
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate
 from core.schemas import AgentState
-from core.llm_provider import get_local_deepseek_llm
-from core.prompts import INTENT_SYSTEM_PROMPT
+import json, re
+from core.llm_provider import get_llm
+from utils.prompt_utils import identify_prompt_via_agent_mode
+
 
 def intent_parser_node(state: AgentState) -> AgentState:
     """
     Node 1: Understand & structure the developer's raw idea.
     """
-    print("\n🔍 Parsing developer intent...")
+    system_message = identify_prompt_via_agent_mode(state["agent_mode"], agent_type="intent_parser")
+        
+    print("\n🔍 Parsing user's intent...")
 
-    llm = get_local_deepseek_llm(temperature=0.2)
+    llm = get_llm(temperature=0.2)
 
     prompt = ChatPromptTemplate.from_messages([
-        SystemMessage(content=INTENT_SYSTEM_PROMPT),
-        HumanMessage(content=f"Developer's idea:\n\n{state['raw_input']}"),
+        SystemMessage(content=system_message),
+        HumanMessage(content=f"User's idea:\n\n{state['raw_input']}"),
     ])
 
     chain  = prompt | llm
     result = chain.invoke({})
 
     # Parse the JSON response
-    import json, re
     raw_text = result.content
 
     # Strip markdown fences if the model adds them anyway
