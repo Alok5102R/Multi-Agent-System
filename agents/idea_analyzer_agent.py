@@ -1,7 +1,7 @@
 from langgraph.graph import StateGraph, END
 from core.schemas import AgentState
 from nodes.intent_parser_node import intent_parser_node
-from nodes.feedback_agent_node import feedback_agent_node
+from nodes.feedback_provider_node import feedback_provider_node
 
 
 BANNER = """
@@ -15,17 +15,17 @@ def build_graph() -> StateGraph:
     graph = StateGraph(AgentState)
 
     # Register nodes
-    graph.add_node("intent_parser",   intent_parser_node)
-    graph.add_node("feedback_agent",  feedback_agent_node)
+    graph.add_node("intent_parser", intent_parser_node)
+    graph.add_node("feedback_provider", feedback_provider_node)
 
     # Define edges
     graph.set_entry_point("intent_parser")
-    graph.add_edge("intent_parser",  "feedback_agent")
-    graph.add_edge("feedback_agent", END)
+    graph.add_edge("intent_parser",  "feedback_provider")
+    graph.add_edge("feedback_provider", END)
 
     return graph.compile()
 
-def analyse_idea(user_input: str) -> dict:
+def analyse_idea(user_input: str, mode: str) -> dict:
     """
     Main entry point. Pass a raw project idea string; get back the full state dict.
 
@@ -40,6 +40,7 @@ def analyse_idea(user_input: str) -> dict:
 
     initial_state: AgentState = {
         "raw_input":       user_input,
+        "agent_mode":      mode,
         "parsed_intent":   {},
         "feedback_report": "",
         "messages":        [],

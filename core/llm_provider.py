@@ -5,15 +5,23 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-def get_llm(temperature: float = 0.3) -> ChatOpenAI:
+def get_cloud_llm(temperature: float = 0.3) -> ChatOpenAI:
     llm = ChatOpenAI(
-        openai_api_key=os.getenv("DEEPSEEK_API_KEY"),
-        openai_api_base="https://api.deepseek.com",
-        model="deepseek-chat",
+        openai_api_key=os.getenv("LLM_API_KEY"),
+        openai_api_base=os.getenv("LLM_BASE_URL"),
+        model=os.getenv("LLM_MODEL"),
         temperature=temperature,
     )
     return llm
 
-def get_local_deepseek_llm(model_name: str = "qwen2.5:3b", temperature: float = 0.3) -> ChatOllama:
+def get_local_llm(model_name: str = "qwen2.5:3b", temperature: float = 0.3) -> ChatOllama:
     llm = ChatOllama(model=model_name, temperature=temperature)
     return llm
+
+def get_llm(temperature: float = 0.3):
+    if os.getenv("LLM_TYPE") == "LOCAL":
+        print("LLM Used: Locally hosted")
+        return get_local_llm(temperature=temperature)
+    else:
+        print("LLM Used: Cloud hosted")
+        return get_cloud_llm(temperature)
