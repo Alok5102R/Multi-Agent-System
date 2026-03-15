@@ -16,7 +16,7 @@ def feedback_provider_node(state: AgentState) -> AgentState:
 
     llm = get_llm(temperature=0.5)   # slightly higher temp for richer text
 
-    intent_str = json.dumps(state["parsed_intent"], indent=2)
+    intent_str = json.dumps(state["agent_output"]["parsed_intent"], indent=2)
 
     prompt = ChatPromptTemplate.from_messages([
         SystemMessage(content=system_message),
@@ -25,9 +25,9 @@ def feedback_provider_node(state: AgentState) -> AgentState:
 
     chain  = prompt | llm
     result = chain.invoke({})
+    state["agent_output"]["feedback_report"] = result.content
 
     return {
         **state,
-        "feedback_report": result.content,
         "messages": [AIMessage(content=result.content)],
     }

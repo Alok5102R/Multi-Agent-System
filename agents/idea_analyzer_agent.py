@@ -1,7 +1,6 @@
 from langgraph.graph import StateGraph, END
 from core.schemas import AgentState
-from nodes.intent_parser_node import intent_parser_node
-from nodes.feedback_provider_node import feedback_provider_node
+from nodes import intent_parser_node, feedback_provider_node
 
 
 BANNER = """
@@ -39,11 +38,17 @@ def analyse_idea(user_input: str, mode: str) -> dict:
     app = build_graph()
 
     initial_state: AgentState = {
-        "raw_input":       user_input,
-        "agent_mode":      mode,
-        "parsed_intent":   {},
-        "feedback_report": "",
-        "messages":        [],
+        "raw_input":    user_input,
+        "agent_mode":   mode,
+        "agent_output": {
+            "parsed_intent":              None,
+            "feedback_report":            None,
+            "technical_overview":         None,
+            "project_architecture":       None,
+            "macro_feature_plan":         None,
+            "micro_feature_plan":         None,
+        },
+        "messages": [],
     }
 
     final_state = app.invoke(initial_state)

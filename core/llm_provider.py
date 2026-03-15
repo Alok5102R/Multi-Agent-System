@@ -14,14 +14,15 @@ def get_cloud_llm(temperature: float = 0.3) -> ChatOpenAI:
     )
     return llm
 
-def get_local_llm(model_name: str = "qwen2.5:3b", temperature: float = 0.3) -> ChatOllama:
-    llm = ChatOllama(model=model_name, temperature=temperature)
+def get_local_llm(temperature: float = 0.3) -> ChatOllama:
+    model = os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b")
+    llm = ChatOllama(model=model, temperature=temperature)
     return llm
 
 def get_llm(temperature: float = 0.3):
     if os.getenv("LLM_TYPE") == "LOCAL":
         print("LLM Used: Locally hosted")
-        return get_local_llm(temperature=temperature)
+        return get_local_llm(temperature)
     else:
         print("LLM Used: Cloud hosted")
         return get_cloud_llm(temperature)
