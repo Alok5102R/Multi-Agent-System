@@ -35,10 +35,10 @@ def intent_parser_node(state: AgentState) -> AgentState:
     except json.JSONDecodeError:
         # Fallback: wrap as-is so the pipeline doesn't crash
         parsed = {"raw_response": raw_text, "parse_error": True}
+    state["agent_output"]["parsed_intent"] = parsed
 
     return {
         **state,
-        "parsed_intent": parsed,
         "messages": [
             HumanMessage(content=state["raw_input"]),
             AIMessage(content=raw_text),
